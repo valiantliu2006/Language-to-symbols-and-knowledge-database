@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+
+# 运行脚本产生的本地输出文本
+scripts/cases.txt
+scripts/roundtrip.txt
+zhkb/run_out.txt
+zhkb/rev_out.txt

@@ -9,7 +9,7 @@ Liu JingWen | valiantliu2006@gmail.com
 > **文档性质**：项目成果总索引与导览
 > **整理日期**：2026-12-23 ｜ **文档语言**：中文 ｜ **格式**：Markdown（UTF-8，无 BOM，LF 换行）
 > **运行环境（文中实测所指）**：Lean 4.37.1（核心库，未依赖 Mathlib）｜ Python 3.13
-> **代码资产**：本包只包含 Markdown 文档；代码模块清单与相对路径见 [09 代码与实验资产索引](docs/09-代码与实验资产索引.md)
+> **代码与许可证**：完整代码与脚本已收录于本仓库（见下方「代码与快速上手」和 [09 代码与实验资产索引](docs/09-代码与实验资产索引.md)）；采用 [MIT License](LICENSE) 开源。
 
 ## 目录
 
@@ -17,6 +17,7 @@ Liu JingWen | valiantliu2006@gmail.com
 - [2. 演进路线与文档关系](#2-演进路线与文档关系)
 - [3. 文档索引](#3-文档索引)
 - [4. 推荐阅读路径](#4-推荐阅读路径)
+- [代码与快速上手](#代码与快速上手)
 - [5. 核心结论与实测速览](#5-核心结论与实测速览)
 - [6. 术语表](#6-术语表)
 - [7. 代码与实验资产说明](#7-代码与实验资产说明)
@@ -92,6 +93,53 @@ Liu JingWen | valiantliu2006@gmail.com
 
 ---
 
+## 代码与快速上手
+
+### 仓库结构
+
+```text
+.
+├── leannlp/          基线原型包（类型导向解析 → Lean 4 生成与编译验证，含逆向生成）
+├── zhkb/             新架构原型包（连接词 typeclass 引擎 + 第二层建库 + 逆向生成）
+│   └── lean/         Lean 侧知识库与 typeclass 定义（zh_kb.lean）
+├── scripts/          leannlp 批量验证与往返测试脚本（run_cases.py、roundtrip.py）
+├── experiments/      层级格与性质/连接词配套实验脚本（层级格实验.py、性质与连接词实验.py）
+├── probes/           Lean 机制探针（probe_cand2.lean、probe_lean_mech2.lean、probe_egg.lean）
+└── docs/             01–09 项目文档（设计、复盘、引擎说明、资产索引）
+```
+
+### 运行环境
+
+- **Lean 4.37.1**（核心库即可，代码未依赖 Mathlib）。若 `lean` 不在系统 `PATH` 中，请设置环境变量 `LEAN_BIN` 指向 `lean`（Windows 为 `lean.exe`）的完整路径；程序会优先读 `LEAN_BIN`，否则从 `PATH` 查找。
+- **Python 3.10+**（原型在 Python 3.13.9 上实测；脚本含中文，Windows 下建议加 `-X utf8` 运行）。
+
+### 常用运行命令（在仓库根目录执行）
+
+```bash
+# leannlp 命令行：单句解析
+python -X utf8 -m leannlp "2 是 素数"
+
+# leannlp 24 句批量验证（输出写到 scripts/cases.txt，原始实测为 23/24 通过 Lean 验证）
+python -X utf8 scripts/run_cases.py
+
+# leannlp 逆向往返测试（18 命题 × 5 风格，原始实测为 85/90 一致）
+python -X utf8 scripts/roundtrip.py
+
+# zhkb 第一层 + 第二层验证（含 Lean 编译验证，原始实测 7/7 通过）
+python -X utf8 zhkb/run.py
+
+# zhkb 逆向生成验证（原始实测写法一致 12/12、反查 rel 5/5）
+python -X utf8 zhkb/run_reverse.py
+
+# 独立实验与 Lean 探针
+python -X utf8 experiments/层级格实验.py
+lean probes/probe_egg.lean
+```
+
+> 说明：上传前只对仓库副本做了最小可移植性修改——去掉 `lean.exe` 的写死本机路径（统一走 `LEAN_BIN` / `PATH`），并把 `scripts/` 下两个脚本的模块搜索路径改为仓库根目录。算法与逻辑未改；上述四组验证已用修改后的代码实跑复现。
+
+---
+
 ## 5. 核心结论与实测速览
 
 > 下表数值均为对应文档正文记录的实测结果，本次整理未重新运行实验。
@@ -148,9 +196,7 @@ Liu JingWen | valiantliu2006@gmail.com
 
 ## 7. 代码与实验资产说明
 
-本包为纯 Markdown 文档集（便于上传到文档/wiki 平台），**不包含 `.py` / `.lean` 代码文件与原始运行日志**。
-
-代码与脚本的相对位置、各模块职责、运行入口，以及哪些脚本产出了上面的实测数字，全部列在：
+代码与脚本已按原目录结构完整收录在本仓库中：`leannlp/`、`zhkb/`（含 `zhkb/lean/zh_kb.lean`）、`scripts/`、`experiments/`、`probes/`。各模块职责、运行入口与实测来源的逐项对照见：
 
 → **[09 代码与实验资产索引](docs/09-代码与实验资产索引.md)**
 
@@ -164,4 +210,5 @@ Liu JingWen | valiantliu2006@gmail.com
 2. **加头部与目录**：每篇开头统一插入编号、类型、阶段、状态、一句话摘要、相关代码/脚本与前后篇导航链接，以及自动生成的「本文目录」。
 3. **清除内部痕迹**：去掉本机绝对路径与内部工作目录名；原成果输出目录前缀改为包内相对路径（如 `zhkb/run.py`）；运行命令补注执行目录说明；修正 2 处繁简混入字（`說`→`说`、`這`→`这`）。
 4. **标注过时结论而不删原文**：05 的「outParam 未定时返回 0 候选」已被后续实验推翻，正文原样保留，但在头部与正文中加了指向 07 的更正提示；03 标注了层级格后续被降级的关系。
-5. **新增总索引与资产索引**：`README.md`（演进路线、速览、术语表）与 `09-代码与实验资产索引.md` 为本次整理新写的导览性文件，不产生新的实验结论。
+5. **新增总索引与资产索引**：`README.md`（演进路线、速览、术语表）与 `09-代码与实验资产索引.md` 为本次整理新写的导览性文件。
+6. **代码开源补充（2026-12-23）**：代码与脚本一并收录进本仓库；仓库副本仅做了 Lean 路径查找（`LEAN_BIN` / `PATH`）与 `scripts/` 导入路径的 portable 化，修改后已实跑复现关键实测指标。
